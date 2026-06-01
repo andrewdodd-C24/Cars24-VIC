@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Cars24 VIC | May/June AOP Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+  :root {
+    color-scheme: light;
+    /* Cars24 digital palette */
+    --c24-blue-300: #4736FE;       /* primary */
+    --c24-blue-700: #2B2098;       /* depth */
+    --c24-blue-1A: #1A1270;        /* gradient end */
+    --c24-mint:    #63FFB1;        /* positive accent */
+    --c24-orange:  #EF4523;        /* tertiary, urgency only */
+    --c24-bright:  #D0ECFB;        /* soft info surface */
+    --c24-n-100:   #F5F5F5;        /* background */
+    --c24-n-200:   #E8E8EA;        /* dividers */
+    --c24-n-500:   #6B6B72;        /* secondary text */
+    --c24-n-950:   #161616;        /* primary text */
+    --c24-blue-300-08: rgba(71, 54, 254, 0.08);
+    --c24-blue-300-12: rgba(71, 54, 254, 0.12);
+    --c24-mint-22:    rgba(99, 255, 177, 0.22);
+    --c24-orange-12:  rgba(239, 69, 35, 0.12);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Geist', 'Geist Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+    background: var(--c24-n-100);
+    color: var(--c24-n-950);
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 400;
+  }
+  .wrap { padding: 0 0 60px; max-width: 1240px; margin: 0 auto; }
+
+  /* Hero header - Midnight Depth gradient with brand wordmark */
+  .hero {
+    background: linear-gradient(135deg, var(--c24-blue-300) 0%, var(--c24-blue-1A) 100%);
+    color: #ffffff;
+    padding: 28px 32px 32px;
+    border-radius: 0 0 16px 16px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    /* subtle Trapezoid silhouette in the corner */
+    content: '';
+    position: absolute;
+    right: -60px;
+    top: -40px;
+    width: 280px;
+    height: 220px;
+    background: rgba(255, 255, 255, 0.04);
+    clip-path: polygon(20% 0, 100% 0, 100% 100%, 0 100%);
+    border-radius: 24px;
+    pointer-events: none;
+  }
+  .brand-mark {
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+    opacity: 0.85;
+    margin-bottom: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-mark .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--c24-mint);
+    display: inline-block;
+  }
+  .hero h1 {
+    font-size: 28px;
+    font-weight: 900;
+    margin: 0 0 6px;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .hero .lede {
+    font-size: 14px;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.78);
+    margin: 0;
+    max-width: 680px;
+  }
+  .hero .lede strong { color: #ffffff; font-weight: 500; }
+
+  .body { padding: 0 32px; }
+
+  .section { margin-bottom: 28px; }
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: none; /* Brand: avoid uppercase */
+    letter-spacing: 0;
+    color: var(--c24-blue-700);
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::before {
+    content: '';
+    width: 4px;
+    height: 14px;
+    background: var(--c24-blue-300);
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .section-title-text {
+    font-size: 13px;
+    color: var(--c24-n-950);
+    font-weight: 600;
+  }
+
+  /* Run-rate panel */
+  .runrate {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    background: var(--c24-blue-300-08);
+    border: 1px solid var(--c24-blue-300-12);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .runrate-cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: #ffffff;
+    border: 1px solid var(--c24-n-200);
+    border-radius: 12px;
+  }
+  .runrate-label { font-weight: 600; font-size: 13px; color: var(--c24-n-950); }
+  .runrate-owner { font-size: 11px; color: var(--c24-n-500); font-weight: 400; }
+  .runrate-value { font-weight: 900; font-size: 22px; color: var(--c24-blue-300); letter-spacing: -0.01em; }
+  .runrate-suffix { color: var(--c24-n-500); font-weight: 400; font-size: 11px; margin-left: 4px; }
+  .runrate-sub { font-size: 11px; color: var(--c24-n-500); font-weight: 300; margin-top: 2px; text-align: right; }
+
+  /* Scorecards */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .card {
+    border: 1px solid var(--c24-n-200);
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+    background: #ffffff;
+    position: relative;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--c24-n-950);
+    letter-spacing: -0.01em;
+  }
+  .card-owner { font-size: 11px; color: var(--c24-n-500); font-weight: 300; margin-top: 2px; }
+
+  /* Status pills - rounded trapezoid containers */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: 0;
+  }
+  .pill svg { width: 10px; height: 10px; }
+  .pill.green { background: var(--c24-mint-22); color: var(--c24-blue-700); }
+  .pill.green svg { color: var(--c24-blue-700); }
+  .pill.amber { background: var(--c24-orange-12); color: var(--c24-orange); }
+  .pill.red   { background: var(--c24-orange); color: #ffffff; }
+  .pill.gray  { background: var(--c24-n-200); color: var(--c24-n-500); }
+
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 18px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    color: var(--c24-n-500);
+    font-weight: 400;
+  }
+  .kpi-value {
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--c24-n-950);
+    letter-spacing: -0.02em;
+  }
+  .kpi-value.muted { color: var(--c24-n-500); font-weight: 500; }
+  .kpi-value.green { color: var(--c24-blue-700); }
+  .kpi-value.red   { color: var(--c24-orange); }
+
+  .progress {
+    margin-top: 10px;
+    height: 8px;
+    background: var(--c24-n-100);
+    border: 1px solid var(--c24-n-200);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill { height: 100%; transition: width 0.35s ease; border-radius: 999px; }
+  .progress-fill.green { background: var(--c24-blue-300); }
+  .progress-fill.amber { background: var(--c24-orange); opacity: 0.85; }
+  .progress-fill.red   { background: var(--c24-orange); }
+  .progress-fill.gray  { background: var(--c24-n-500); }
+
+  /* Tabs */
+  .tabs {
+    display: inline-flex;
+    background: var(--c24-n-100);
+    border: 1px solid var(--c24-n-200);
+    border-radius: 10px;
+    padding: 3px;
+  }
+  .tab {
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--c24-n-500);
+    background: transparent;
+    border: 0;
+    border-radius: 7px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s, color 0.15s;
+  }
+  .tab:hover { color: var(--c24-n-950); }
+  .tab.active {
+    background: var(--c24-blue-300);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  /* Weekly plan day cards */
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr) 1.1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .day-card {
+    background: #ffffff;
+    border: 1px solid var(--c24-n-200);
+    border-radius: 12px;
+    padding: 12px 10px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .day-card.weekend { background: var(--c24-n-100); }
+  .day-card.today {
+    border-color: var(--c24-blue-300);
+    box-shadow: 0 0 0 3px var(--c24-blue-300-12);
+  }
+  .day-card.total {
+    background: var(--c24-blue-300);
+    border-color: var(--c24-blue-300);
+    color: #ffffff;
+  }
+  .day-dow {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--c24-n-500);
+    letter-spacing: 0;
+  }
+  .day-card.total .day-dow { color: rgba(255, 255, 255, 0.85); }
+  .day-date {
+    font-size: 10px;
+    color: var(--c24-n-500);
+    font-weight: 300;
+    margin: 2px 0 8px;
+  }
+  .day-card.total .day-date { color: rgba(255, 255, 255, 0.7); }
+  .day-plan {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--c24-blue-300);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .day-card.total .day-plan { color: #ffffff; }
+  .day-card.weekend .day-plan { color: var(--c24-n-500); font-weight: 700; }
+  .day-card.today .day-plan { color: var(--c24-blue-700); }
+
+  .week-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--c24-n-500);
+    font-weight: 300;
+  }
+  .week-summary strong { color: var(--c24-n-950); font-weight: 600; }
+
+  @media (max-width: 720px) {
+    .week-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .chart-card {
+    border: 1px solid var(--c24-n-200);
+    border-radius: 14px;
+    padding: 18px 20px 20px;
+    background: #ffffff;
+  }
+  .chart-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-bottom: 12px;
+  }
+  .chart-wrap { position: relative; height: 320px; }
+  .filter-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--c24-n-500);
+  }
+  .chart-blurb {
+    font-size: 11px;
+    color: var(--c24-n-500);
+    margin: 4px 0 12px;
+    font-weight: 300;
+  }
+
+  .footer {
+    color: var(--c24-n-500);
+    font-size: 11px;
+    margin-top: 32px;
+    padding: 0 32px;
+    text-align: center;
+    font-weight: 300;
+  }
+  .footer a { color: var(--c24-blue-300); text-decoration: none; font-weight: 500; }
+  .footer a:hover { text-decoration: underline; }
+
+  .loading {
+    padding: 60px 32px;
+    text-align: center;
+    color: var(--c24-n-500);
+    font-weight: 300;
+  }
+  .err {
+    padding: 18px;
+    background: var(--c24-orange-12);
+    color: var(--c24-orange);
+    border: 1px solid var(--c24-orange);
+    border-radius: 12px;
+    margin: 0 32px;
+  }
+
+  @media (max-width: 720px) {
+    .cards, .runrate { grid-template-columns: 1fr; }
+    .body, .footer { padding-left: 18px; padding-right: 18px; }
+    .hero { padding: 22px 18px 24px; }
+    .hero h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="brand-mark"><span class="dot"></span>Cars24 Victoria Operations</div>
+    <h1>May/June AOP dashboard</h1>
+    <p class="lede">Plan vs actual for <strong>Listings</strong>, <strong>Gross Sales</strong> and <strong>Deliveries</strong>. <span id="meta"></span></p>
+  </header>
+
+  <div class="body">
+    <div id="root">
+      <div class="loading">Loading the latest from Google Sheets...</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Static snapshot taken 1 June 2026. Source: <a href="https://docs.google.com/spreadsheets/d/1iSdbK8TPVuSEZvrATtcw5C0XTSOZmwJiPxXB59-MAX4/edit" target="_blank" rel="noopener">VIC May / June AOP Tracker</a>. Re-export to refresh.
+  </div>
+</div>
+
+<!-- 4-point star (secondary brand shape) used in the On-track pill -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="c24-star" viewBox="0 0 16 16">
+    <path d="M8 0 L9.2 6.8 L16 8 L9.2 9.2 L8 16 L6.8 9.2 L0 8 L6.8 6.8 Z" fill="currentColor"/>
+  </symbol>
+</svg>
+
+<!-- Embedded static snapshot of the Google Sheet, captured 2026-05-08 14:00 AEDT.
+     The dashboard reads from this block instead of the live sheet so the
+     page works as a standalone static HTML file. To refresh, replace the
+     contents of this script tag with a fresh export of the same shape. -->
+<script type="text/plain" id="embedded-data">
+| Month | Target | Cal. Days | Sum of Weights | MTD Actual | Remaining |
+| :-: | :-: | :-: | :-: | :-: | :-: |
+| May 2026 | 300 | 31 | 22 |  | (35) |
+| June 2026 | 305 | 30 | 23 | n/a | 305 |
+
+| NO\_HEADER | NO\_HEADER |
+| :-: | :-: |
+| 1/5/2026 | 12 |
+| 2/5/2026 | 18 |
+| 3/5/2026 | 11 |
+| 4/5/2026 | 16 |
+| 5/5/2026 | 15 |
+| 6/5/2026 | 10 |
+| 7/5/2026 | 20 |
+| 8/5/2026 | 13 |
+| 9/5/2026 | 26 |
+| 10/5/2026 | 10 |
+| 11/5/2026 | 14 |
+| 12/5/2026 | 11 |
+| 13/5/2026 | 13 |
+| 14/5/2026 | 14 |
+| 15/5/2026 | 15 |
+| 16/5/2026 | 16 |
+| 17/5/2026 | 8 |
+| 18/5/2026 | 9 |
+| 19/5/2026 | 7 |
+| 20/5/2026 | 13 |
+| 21/5/2026 | 11 |
+| 22/5/2026 | 17 |
+| 23/5/2026 | 24 |
+| 24/5/2026 | 15 |
+| 25/5/2026 | 17 |
+| 26/5/2026 | 11 |
+| 27/5/2026 | 11 |
+| 28/5/2026 | 12 |
+| 29/5/2026 | 6 |
+| 30/5/2026 | 24 |
+| 31/5/2026 | 13 |
+
+| May / Day Remaining | June / Day | Cum Need / Day (45 days) | 45-Day Total Need |
+| :-: | :-: | :-: | :-: |
+| (35) | 10 | 9 | 270.0 |
+
+| Date | Day | Mo | Day Wt | Plan | Actual | Var | Cum Act | Cum Var | Rem to Tgt | Blockers | Corrective Actions |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| Fri 1-May | Fri | May | 0.28 | 4 | 1 | (3.0) | 1 | (3) | 299 |  |  |
+| Sat 2-May | Sat | May | 0.00 | \- | \- | \- | 1 | (3) | 299 |  |  |
+| Sun 3-May | Sun | May | 0.00 | \- | 1 | 1.0 | 2 | (2) | 298 |  |  |
+| Mon 4-May | Mon | May | 0.43 | 6 | 23 | 17.0 | 25 | 15 | 275 |  |  |
+| Tue 5-May | Tue | May | 1.00 | 14 | 8 | (6.0) | 33 | 9 | 267 |  |  |
+| Wed 6-May | Wed | May | 1.00 | 14 | 13 | (1.0) | 46 | 8 | 254 |  |  |
+| Thu 7-May | Thu | May | 1.00 | 14 | 11 | (3.0) | 57 | 5 | 243 | 20 photos taken today. Photo2listing lag | PT Mech starts \| Will work with the listing team to identify reason for delay |
+| Fri 8-May | Fri | May | 1.00 | 14 | 33 | 19.0 | 90 | 24 | 210 |  |  |
+| Sat 9-May | Sat | May | 0.00 | \- | 3 | 3.0 | 93 | 27 | 207 |  |  |
+| Sun 10-May | Sun | May | 0.00 | \- | \- | \- | 93 | 27 | 207 |  |  |
+| Mon 11-May | Mon | May | 1.10 | 15 | 18 | 3.0 | 111 | 30 | 189 |  | Main photographer returns |
+| Tue 12-May | Tue | May | 1.10 | 15 | 25 | 10.0 | 136 | 40 | 164 |  |  |
+| Wed 13-May | Wed | May | 1.10 | 15 | 11 | (4.0) | 147 | 36 | 153 |  |  |
+| Thu 14-May | Thu | May | 1.10 | 15 | 8 | (7.0) | 155 | 29 | 145 |  |  |
+| Fri 15-May | Fri | May | 1.10 | 15 | 21 | 6.0 | 176 | 35 | 124 |  |  |
+| Sat 16-May | Sat | May | 0.30 | 4 | 2 | (2.0) | 178 | 33 | 122 |  |  |
+| Sun 17-May | Sun | May | 0.00 | \- | \- | \- | 178 | 33 | 122 |  |  |
+| Mon 18-May | Mon | May | 1.10 | 15 | 13 | (2.0) | 191 | 31 | 109 |  |  |
+| Tue 19-May | Tue | May | 1.10 | 15 | 10 | (5.0) | 201 | 26 | 99 |  |  |
+| Wed 20-May | Wed | May | 1.10 | 15 | 18 | 3.0 | 219 | 29 | 81 |  |  |
+| Thu 21-May | Thu | May | 1.10 | 15 | 8 | (7.0) | 227 | 22 | 73 |  |  |
+| Fri 22-May | Fri | May | 1.10 | 15 | 3 | (12.0) | 230 | 10 | 70 |  |  |
+| Sat 23-May | Sat | May | 0.30 | 4 | 1 | (3.0) | 231 | 7 | 69 |  |  |
+| Sun 24-May | Sun | May | 0.00 | \- | 12 | 12.0 | 243 | 19 | 57 |  |  |
+| Mon 25-May | Mon | May | 1.10 | 15 | 20 | 5.0 | 263 | 24 | 37 |  |  |
+| Tue 26-May | Tue | May | 1.10 | 15 | 10 | (5.0) | 273 | 19 | 27 |  |  |
+| Wed 27-May | Wed | May | 1.10 | 15 | 17 | 2.0 | 290 | 21 | 10 |  |  |
+| Thu 28-May | Thu | May | 1.10 | 15 | 2 | (13.0) | 292 | 8 | 8 |  |  |
+| Fri 29-May | Fri | May | 1.10 | 15 | 29 | 14.0 | 321 | 22 | (21) |  |  |
+| Sat 30-May | Sat | May | 0.30 | 4 | 7 | 3.0 | 328 | 25 | (28) |  |  |
+| Sun 31-May | Sun | May | 0.00 | \- | 7 | 7.0 | 335 | 32 | (35) |  |  |
+| Mon 1-Jun | Mon | Jun | 0.50 | 7 |  |  | \- | (7) | 305 |  |  |
+| Tue 2-Jun | Tue | Jun | 1.00 | 13 |  |  | \- | (20) | 305 |  |  |
+| Wed 3-Jun | Wed | Jun | 1.00 | 13 |  |  | \- | (33) | 305 |  |  |
+| Thu 4-Jun | Thu | Jun | 1.00 | 13 |  |  | \- | (46) | 305 |  |  |
+| Fri 5-Jun | Fri | Jun | 1.00 | 13 |  |  | \- | (59) | 305 |  |  |
+| Sat 6-Jun | Sat | Jun | 0.30 | 4 |  |  | \- | (63) | 305 |  |  |
+| Sun 7-Jun | Sun | Jun | 0.00 | \- |  |  | \- | (63) | 305 |  |  |
+| Mon 8-Jun | Mon | Jun | 1.00 | 13 |  |  | \- | (76) | 305 |  |  |
+| Tue 9-Jun | Tue | Jun | 1.00 | 13 |  |  | \- | (89) | 305 |  |  |
+| Wed 10-Jun | Wed | Jun | 1.00 | 13 |  |  | \- | (102) | 305 |  |  |
+| Thu 11-Jun | Thu | Jun | 1.00 | 13 |  |  | \- | (115) | 305 |  |  |
+| Fri 12-Jun | Fri | Jun | 1.00 | 13 |  |  | \- | (128) | 305 |  |  |
+| Sat 13-Jun | Sat | Jun | 0.30 | 4 |  |  | \- | (132) | 305 |  |  |
+| Sun 14-Jun | Sun | Jun | 0.00 | \- |  |  | \- | (132) | 305 |  |  |
+| Mon 15-Jun | Mon | Jun | 1.00 | 13 |  |  | \- | (145) | 305 |  |  |
+| Tue 16-Jun | Tue | Jun | 1.00 | 13 |  |  | \- | (158) | 305 |  |  |
+| Wed 17-Jun | Wed | Jun | 1.00 | 13 |  |  | \- | (171) | 305 |  |  |
+| Thu 18-Jun | Thu | Jun | 1.00 | 13 |  |  | \- | (184) | 305 |  |  |
+| Fri 19-Jun | Fri | Jun | 1.00 | 13 |  |  | \- | (197) | 305 |  |  |
+| Sat 20-Jun | Sat | Jun | 0.30 | 4 |  |  | \- | (201) | 305 |  |  |
+| Sun 21-Jun | Sun | Jun | 0.00 | \- |  |  | \- | (201) | 305 |  |  |
+| Mon 22-Jun | Mon | Jun | 1.00 | 13 |  |  | \- | (214) | 305 |  |  |
+| Tue 23-Jun | Tue | Jun | 1.00 | 13 |  |  | \- | (227) | 305 |  |  |
+| Wed 24-Jun | Wed | Jun | 1.00 | 13 |  |  | \- | (240) | 305 |  |  |
+| Thu 25-Jun | Thu | Jun | 1.00 | 13 |  |  | \- | (253) | 305 |  |  |
+| Fri 26-Jun | Fri | Jun | 1.00 | 13 |  |  | \- | (266) | 305 |  |  |
+| Sat 27-Jun | Sat | Jun | 0.30 | 4 |  |  | \- | (270) | 305 |  |  |
+| Sun 28-Jun | Sun | Jun | 0.00 | \- |  |  | \- | (270) | 305 |  |  |
+| Mon 29-Jun | Mon | Jun | 1.00 | 13 |  |  | \- | (283) | 305 |  |  |
+| Tue 30-Jun | Tue | Jun | 1.00 | 13 |  |  | \- | (296) | 305 |  |  |
+
+| Metric | Owner | Latest Actual | Cum Plan | Cum Actual | Cum Var | % of Plan |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| Listings | John Aristidou | no data | \- | \- | \- | \- |
+| Gross Sales | Pawan | no data | \- | \- | \- | \- |
+| Deliveries | Siri Vaishnavi Battula | no data | \- | \- | \- | \- |
+| Reads the last row in each metric tab where an Actual has been entered, then surfaces the cumulative variance vs plan up to that day. If a metric has no daily actuals (only MTD bolt-on), 'no data' is shown. |  |  |  |  |  |  |
+
+| Date | Day | Mo | Day Wt | Plan | Actual | Var | Cum Act | Cum Var | Rem to Tgt | Blockers | Corrective Actions |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| Fri 1-May | Fri | May | 1.00 | 13 | 12 | (1) | 12 | (1) | 433 |  |  |
+| Sat 2-May | Sat | May | 1.45 | 19 | 18 | (1) | 30 | (2) | 415 |  |  |
+| Sun 3-May | Sun | May | 1.10 | 14 | 11 | (3) | 41 | (5) | 404 |  |  |
+| Mon 4-May | Mon | May | 1.00 | 13 | 16 | 3 | 57 | (2) | 388 |  |  |
+| Tue 5-May | Tue | May | 1.00 | 13 | 15 | 2 | 72 | \- | 373 |  |  |
+| Wed 6-May | Wed | May | 1.00 | 13 | 10 | (3) | 82 | (3) | 363 |  |  |
+| Thu 7-May | Thu | May | 1.00 | 13 | 19 | 6 | 101 | 3 | 344 |  |  |
+| Fri 8-May | Fri | May | 1.00 | 13 | 14 | 1 | 115 | 4 | 330 |  |  |
+| Sat 9-May | Sat | May | 1.45 | 19 | 26 | 7 | 141 | 11 | 304 |  |  |
+| Sun 10-May | Sun | May | 1.10 | 14 | 10 | (4) | 151 | 7 | 294 |  |  |
+| Mon 11-May | Mon | May | 1.00 | 13 | 14 | 1 | 165 | 8 | 280 |  |  |
+| Tue 12-May | Tue | May | 1.00 | 13 | 11 | (2) | 176 | 6 | 269 |  |  |
+| Wed 13-May | Wed | May | 1.00 | 13 | 14 | 1 | 190 | 7 | 255 |  |  |
+| Thu 14-May | Thu | May | 1.00 | 13 | 14 | 1 | 204 | 8 | 241 |  |  |
+| Fri 15-May | Fri | May | 1.00 | 13 | 17 | 4 | 221 | 12 | 224 |  |  |
+| Sat 16-May | Sat | May | 1.45 | 19 | 17 | (2) | 238 | 10 | 207 |  |  |
+| Sun 17-May | Sun | May | 1.10 | 14 | 8 | (6) | 246 | 4 | 199 | Braeden on A/L |  |
+| Mon 18-May | Mon | May | 1.00 | 13 | 9 | (4) | 255 | \- | 190 |  |  |
+| Tue 19-May | Tue | May | 1.00 | 13 | 7 | (6) | 262 | (6) | 183 |  | New Starter |
+| Wed 20-May | Wed | May | 1.00 | 13 | 13 | \- | 275 | (6) | 170 |  |  |
+| Thu 21-May | Thu | May | 1.00 | 13 | 11 | (2) | 286 | (8) | 159 |  |  |
+| Fri 22-May | Fri | May | 1.10 | 14 | 17 | 3 | 303 | (5) | 142 |  |  |
+| Sat 23-May | Sat | May | 1.50 | 19 | 24 | 5 | 327 | \- | 118 |  |  |
+| Sun 24-May | Sun | May | 1.10 | 14 | 15 | 1 | 342 | 1 | 103 |  |  |
+| Mon 25-May | Mon | May | 1.10 | 14 | 16 | 2 | 358 | 3 | 87 |  |  |
+| Tue 26-May | Tue | May | 1.10 | 14 | 11 | (3) | 369 | \- | 76 |  |  |
+| Wed 27-May | Wed | May | 1.10 | 14 | 7 | (7) | 376 | (7) | 69 |  |  |
+| Thu 28-May | Thu | May | 1.10 | 14 | 12 | (2) | 388 | (9) | 57 |  |  |
+| Fri 29-May | Fri | May | 1.10 | 14 | 6 | (8) | 394 | (17) | 51 |  |  |
+| Sat 30-May | Sat | May | 1.50 | 19 | 25 | 6 | 419 | (11) | 26 |  |  |
+| Sun 31-May | Sun | May | 1.10 | 14 | 13 | (1) | 432 | (12) | 13 |  |  |
+| Mon 1-Jun | Mon | Jun | 1.00 | 14 |  |  | \- | (14) | 440 |  |  |
+| Tue 2-Jun | Tue | Jun | 1.00 | 14 |  |  | \- | (28) | 440 |  |  |
+| Wed 3-Jun | Wed | Jun | 1.00 | 14 |  |  | \- | (42) | 440 |  |  |
+| Thu 4-Jun | Thu | Jun | 1.00 | 14 |  |  | \- | (56) | 440 |  |  |
+| Fri 5-Jun | Fri | Jun | 1.00 | 14 |  |  | \- | (70) | 440 |  |  |
+| Sat 6-Jun | Sat | Jun | 1.45 | 20 |  |  | \- | (90) | 440 |  |  |
+| Sun 7-Jun | Sun | Jun | 1.10 | 15 |  |  | \- | (105) | 440 |  |  |
+| Mon 8-Jun | Mon | Jun | 1.00 | 14 |  |  | \- | (119) | 440 |  |  |
+| Tue 9-Jun | Tue | Jun | 1.00 | 14 |  |  | \- | (133) | 440 |  |  |
+| Wed 10-Jun | Wed | Jun | 1.00 | 14 |  |  | \- | (147) | 440 |  |  |
+| Thu 11-Jun | Thu | Jun | 1.00 | 14 |  |  | \- | (161) | 440 |  |  |
+| Fri 12-Jun | Fri | Jun | 1.00 | 14 |  |  | \- | (175) | 440 |  |  |
+| Sat 13-Jun | Sat | Jun | 1.45 | 20 |  |  | \- | (195) | 440 |  |  |
+| Sun 14-Jun | Sun | Jun | 1.10 | 15 |  |  | \- | (210) | 440 |  |  |
+| Mon 15-Jun | Mon | Jun | 1.00 | 14 |  |  | \- | (224) | 440 |  |  |
+| Tue 16-Jun | Tue | Jun | 1.00 | 14 |  |  | \- | (238) | 440 |  |  |
+| Wed 17-Jun | Wed | Jun | 1.00 | 14 |  |  | \- | (252) | 440 |  |  |
+| Thu 18-Jun | Thu | Jun | 1.00 | 14 |  |  | \- | (266) | 440 |  |  |
+| Fri 19-Jun | Fri | Jun | 1.00 | 14 |  |  | \- | (280) | 440 |  |  |
+| Sat 20-Jun | Sat | Jun | 1.45 | 20 |  |  | \- | (300) | 440 |  |  |
+| Sun 21-Jun | Sun | Jun | 1.10 | 15 |  |  | \- | (315) | 440 |  |  |
+| Mon 22-Jun | Mon | Jun | 1.00 | 14 |  |  | \- | (329) | 440 |  |  |
+| Tue 23-Jun | Tue | Jun | 1.00 | 14 |  |  | \- | (343) | 440 |  |  |
+| Wed 24-Jun | Wed | Jun | 1.00 | 14 |  |  | \- | (357) | 440 |  |  |
+| Thu 25-Jun | Thu | Jun | 1.00 | 14 |  |  | \- | (371) | 440 |  |  |
+| Fri 26-Jun | Fri | Jun | 1.00 | 14 |  |  | \- | (385) | 440 |  |  |
+| Sat 27-Jun | Sat | Jun | 1.45 | 20 |  |  | \- | (405) | 440 |  |  |
+| Sun 28-Jun | Sun | Jun | 1.10 | 15 |  |  | \- | (420) | 440 |  |  |
+| Mon 29-Jun | Mon | Jun | 1.00 | 14 |  |  | \- | (434) | 440 |  |  |
+| Tue 30-Jun | Tue | Jun | 1.00 | 14 |  |  | \- | (448) | 440 |  |  |
+
+| Month | Target | Cal. Days | Sum of Weights | MTD Actual | Remaining |
+| :-: | :-: | :-: | :-: | :-: | :-: |
+| May 2026 | 445 | 31 | 34 |  | 13 |
+| June 2026 | 440 | 30 | 32 | n/a | 440 |
+
+| May / Day Remaining | June / Day | Cum Need / Day (45 days) | 45-Day Total Need |
+| :-: | :-: | :-: | :-: |
+| 13 | 15 | 15 | 453.0 |
+
+| May / Day Remaining | June / Day | Cum Need / Day (45 days) | 45-Day Total Need |
+| :-: | :-: | :-: | :-: |
+| 16 | 9 | 10 | 297.0 |
+
+| Date | Day | Mo | Day Wt | Plan | Actual | Var | Cum Act | Cum Var | Rem to Tgt | Blockers | Corrective Actions |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| Fri 1-May | Fri | May | 0.70 | 7 | 7 | \- | 7 | \- | 268 |  |  |
+| Sat 2-May | Sat | May | 1.10 | 11 | 11 | \- | 18 | \- | 257 |  |  |
+| Sun 3-May | Sun | May | 0.00 | \- |  |  | 18 | \- | 257 |  |  |
+| Mon 4-May | Mon | May | 0.70 | 7 | 7 | \- | 25 | \- | 250 |  |  |
+| Tue 5-May | Tue | May | 0.70 | 7 | 6 | (1) | 31 | (1) | 244 |  |  |
+| Wed 6-May | Wed | May | 0.70 | 7 | 7 | \- | 38 | (1) | 237 |  |  |
+| Thu 7-May | Thu | May | 0.70 | 7 | 6 | (1) | 44 | (2) | 231 |  |  |
+| Fri 8-May | Fri | May | 1.00 | 10 | 15 | 5 | 59 | 3 | 216 |  |  |
+| Sat 9-May | Sat | May | 1.40 | 14 | 13 | (1) | 72 | 2 | 203 |  |  |
+| Sun 10-May | Sun | May | 0.00 | \- | 0 | \- | 72 | 2 | 203 |  |  |
+| Mon 11-May | Mon | May | 1.00 | 10 | 5 | (5) | 77 | (3) | 198 |  |  |
+| Tue 12-May | Tue | May | 1.00 | 10 | 4 | (6) | 81 | (9) | 194 |  |  |
+| Wed 13-May | Wed | May | 1.00 | 10 | 13 | 3 | 94 | (6) | 181 |  |  |
+| Thu 14-May | Thu | May | 1.00 | 10 | 11 | 1 | 105 | (5) | 170 |  |  |
+| Fri 15-May | Fri | May | 1.00 | 10 | 16 |  | 121 | 1 | 154 |  |  |
+| Sat 16-May | Sat | May | 1.30 | 13 | 15 | 2 | 136 | 3 | 139 |  |  |
+| Sun 17-May | Sun | May | 0.00 | \- | 0 | \- | 136 | 3 | 139 |  |  |
+| Mon 18-May | Mon | May | 1.20 | 12 | 5 | (7) | 141 | (4) | 134 |  |  |
+| Tue 19-May | Tue | May | 1.20 | 12 | 5 | (7) | 146 | (11) | 129 |  |  |
+| Wed 20-May | Wed | May | 1.20 | 12 | 5 | (7) | 151 | (18) | 124 |  |  |
+| Thu 21-May | Thu | May | 1.20 | 12 | 12 | \- | 163 | (18) | 112 |  |  |
+| Fri 22-May | Fri | May | 1.20 | 12 | 7 | (5) | 170 | (23) | 105 |  |  |
+| Sat 23-May | Sat | May | 1.30 | 13 | 13 | \- | 183 | (23) | 92 |  |  |
+| Sun 24-May | Sun | May | 0.00 | \- | 2 | 2 | 185 | (21) | 90 |  |  |
+| Mon 25-May | Mon | May | 1.30 | 13 | 8 | (5) | 193 | (26) | 82 |  |  |
+| Tue 26-May | Tue | May | 1.30 | 13 | 6 | (7) | 199 | (33) | 76 |  |  |
+| Wed 27-May | Wed | May | 1.30 | 13 | 6 | (7) | 205 | (40) | 70 |  |  |
+| Thu 28-May | Thu | May | 1.30 | 13 | 10 | (3) | 215 | (43) | 60 |  |  |
+| Fri 29-May | Fri | May | 1.30 | 13 | 22 | 9 | 237 | (34) | 38 |  |  |
+| Sat 30-May | Sat | May | 1.40 | 14 | 13 | (1) | 250 | (35) | 25 |  |  |
+| Sun 31-May | Sun | May | 0.00 | \- | 9 | 9 | 259 | (26) | 16 |  |  |
+| Mon 1-Jun | Mon | Jun | 1.00 | 11 |  |  | \- | (11) | 281 |  |  |
+| Tue 2-Jun | Tue | Jun | 1.00 | 11 |  |  | \- | (22) | 281 |  |  |
+| Wed 3-Jun | Wed | Jun | 1.00 | 11 |  |  | \- | (33) | 281 |  |  |
+| Thu 4-Jun | Thu | Jun | 1.00 | 11 |  |  | \- | (44) | 281 |  |  |
+| Fri 5-Jun | Fri | Jun | 1.00 | 11 |  |  | \- | (55) | 281 |  |  |
+| Sat 6-Jun | Sat | Jun | 1.10 | 12 |  |  | \- | (67) | 281 |  |  |
+| Sun 7-Jun | Sun | Jun | 0.00 | \- |  |  | \- | (67) | 281 |  |  |
+| Mon 8-Jun | Mon | Jun | 1.00 | 11 |  |  | \- | (78) | 281 |  |  |
+| Tue 9-Jun | Tue | Jun | 1.00 | 11 |  |  | \- | (89) | 281 |  |  |
+| Wed 10-Jun | Wed | Jun | 1.00 | 11 |  |  | \- | (100) | 281 |  |  |
+| Thu 11-Jun | Thu | Jun | 1.00 | 11 |  |  | \- | (111) | 281 |  |  |
+| Fri 12-Jun | Fri | Jun | 1.00 | 11 |  |  | \- | (122) | 281 |  |  |
+| Sat 13-Jun | Sat | Jun | 1.10 | 12 |  |  | \- | (134) | 281 |  |  |
+| Sun 14-Jun | Sun | Jun | 0.00 | \- |  |  | \- | (134) | 281 |  |  |
+| Mon 15-Jun | Mon | Jun | 1.00 | 11 |  |  | \- | (145) | 281 |  |  |
+| Tue 16-Jun | Tue | Jun | 1.00 | 11 |  |  | \- | (156) | 281 |  |  |
+| Wed 17-Jun | Wed | Jun | 1.00 | 11 |  |  | \- | (167) | 281 |  |  |
+| Thu 18-Jun | Thu | Jun | 1.00 | 11 |  |  | \- | (178) | 281 |  |  |
+| Fri 19-Jun | Fri | Jun | 1.00 | 11 |  |  | \- | (189) | 281 |  |  |
+| Sat 20-Jun | Sat | Jun | 1.10 | 12 |  |  | \- | (201) | 281 |  |  |
+| Sun 21-Jun | Sun | Jun | 0.00 | \- |  |  | \- | (201) | 281 |  |  |
+| Mon 22-Jun | Mon | Jun | 1.00 | 11 |  |  | \- | (212) | 281 |  |  |
+| Tue 23-Jun | Tue | Jun | 1.00 | 11 |  |  | \- | (223) | 281 |  |  |
+| Wed 24-Jun | Wed | Jun | 1.00 | 11 |  |  | \- | (234) | 281 |  |  |
+| Thu 25-Jun | Thu | Jun | 1.00 | 11 |  |  | \- | (245) | 281 |  |  |
+| Fri 26-Jun | Fri | Jun | 1.00 | 11 |  |  | \- | (256) | 281 |  |  |
+| Sat 27-Jun | Sat | Jun | 1.10 | 12 |  |  | \- | (268) | 281 |  |  |
+| Sun 28-Jun | Sun | Jun | 0.00 | \- |  |  | \- | (268) | 281 |  |  |
+| Mon 29-Jun | Mon | Jun | 1.00 | 11 |  |  | \- | (279) | 281 |  |  |
+| Tue 30-Jun | Tue | Jun | 1.00 | 11 |  |  | \- | (290) | 281 |  |  |
+
+| Month | Target | Cal. Days | Sum of Weights | MTD Actual | Remaining |
+| :-: | :-: | :-: | :-: | :-: | :-: |
+| May 2026 | 275 | 31 | 29 |  | 16 |
+| June 2026 | 281 | 30 | 26 | n/a | 281 |
+
+| NO\_HEADER | NO\_HEADER | NO\_HEADER |
+| :-: | :-: | :-: |
+| 2026-05-01 | VIC | 7 |
+| 2026-05-02 | VIC | 11 |
+| 2026-05-03 |  |  |
+| 2026-05-04 | VIC | 7 |
+| 2026-05-05 | VIC | 6 |
+| 2026-05-06 | VIC | 7 |
+| 2026-05-07 | VIC | 6 |
+| 2026-05-08 | VIC | 15 |
+| 2026-05-09 | VIC | 13 |
+| 2026-05-10 |  | 0 |
+| 2026-05-11 | VIC | 5 |
+| 2026-05-12 | VIC | 4 |
+| 2026-05-13 | VIC | 13 |
+| 2026-05-14 | VIC | 11 |
+| 2026-05-15 | VIC | 16 |
+| 2026-05-16 | VIC | 15 |
+| 2026-05-17 |  | 0 |
+| 2026-05-18 | VIC | 5 |
+| 2026-05-19 | VIC | 5 |
+| 2026-05-20 | VIC | 5 |
+| 2026-05-21 | VIC | 12 |
+| 2026-05-22 | VIC | 7 |
+| 2026-05-23 | VIC | 13 |
+| 2026-05-24 | VIC | 2 |
+| 2026-05-25 | VIC | 8 |
+| 2026-05-26 | VIC | 6 |
+| 2026-05-27 | VIC | 6 |
+| 2026-05-28 | VIC | 10 |
+| 2026-05-29 | VIC | 22 |
+| 2026-05-30 | VIC | 13 |
+| 2026-05-31 | VIC | 9 |
+
+| NO\_HEADER |
+| :-: |
+| 7 |
+| 6 |
+| 7 |
+| 6 |
+| 15 |
+| 13 |
+| 0 |
+| 5 |
+| 4 |
+| 13 |
+| 11 |
+| 16 |
+| 15 |
+| 0 |
+| 5 |
+| 5 |
+| 5 |
+| 12 |
+| 7 |
+| 13 |
+| 2 |
+| 8 |
+| 6 |
+| 6 |
+| 10 |
+| 22 |
+| 13 |
+| 9 |
+
+| Date | Listing Plan | Listing Actual | Gross Sale Plan | Gross Sale Actual | Delivered Plan | Delivered Actual |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| Fri 1-May | 4 | 1 | 13 | 12 | 7 | 7 |
+| Sat 2-May | 4 | 1 | 32 | 30 | 18 | 18 |
+| Sun 3-May | 4 | 2 | 46 | 41 | 18 | 18 |
+| Mon 4-May | 10 | 25 | 59 | 57 | 25 | 25 |
+| Tue 5-May | 24 | 33 | 72 | 72 | 32 | 31 |
+| Wed 6-May | 38 | 46 | 85 | 82 | 39 | 38 |
+| Thu 7-May | 52 | 57 | 98 | 101 | 46 | 44 |
+| Fri 8-May | 66 | 90 | 111 | 115 | 56 | 59 |
+| Sat 9-May | 66 | 93 | 130 | 141 | 70 | 72 |
+| Sun 10-May | 66 | 93 | 144 | 151 | 70 | 72 |
+| Mon 11-May | 81 | 111 | 157 | 165 | 80 | 77 |
+| Tue 12-May | 96 | 136 | 170 | 176 | 90 | 81 |
+| Wed 13-May | 111 | 147 | 183 | 190 | 100 | 94 |
+| Thu 14-May | 126 | 155 | 196 | 204 | 110 | 105 |
+| Fri 15-May | 141 | 176 | 209 | 221 | 120 | 121 |
+| Sat 16-May | 145 | 178 | 228 | 238 | 133 | 136 |
+| Sun 17-May | 145 | 178 | 242 | 246 | 133 | 136 |
+| Mon 18-May | 160 | 191 | 255 | 255 | 145 | 141 |
+| Tue 19-May | 175 | 201 | 268 | 262 | 157 | 146 |
+| Wed 20-May | 190 | 219 | 281 | 275 | 169 | 151 |
+| Thu 21-May | 205 | 227 | 294 | 286 | 181 | 163 |
+| Fri 22-May | 220 | 230 | 308 | 303 | 193 | 170 |
+| Sat 23-May | 224 | 231 | 327 | 327 | 206 | 183 |
+| Sun 24-May | 224 | 243 | 341 | 342 | 206 | 185 |
+| Mon 25-May | 239 | 263 | 355 | 358 | 219 | 193 |
+| Tue 26-May | 254 | 273 | 369 | 369 | 232 | 199 |
+| Wed 27-May | 269 | 290 | 383 | 376 | 245 | 205 |
+| Thu 28-May | 284 | 292 | 397 | 388 | 258 | 215 |
+| Fri 29-May | 299 | 321 | 411 | 394 | 271 | 237 |
+| Sat 30-May | 303 | 328 | 430 | 419 | 285 | 250 |
+| Sun 31-May | 303 | 335 | 444 | 432 | 285 | 259 |
+</script>
+
+<script>
+const FILE_ID = '1iSdbK8TPVuSEZvrATtcw5C0XTSOZmwJiPxXB59-MAX4';
+const READ_TOOL = 'mcp__b3a8fc70-afc9-4609-94c2-a035d008d061__read_file_content';
+
+const METRIC_NAMES = ['Listings', 'Gross Sales', 'Deliveries'];
+const OWNERS = {
+  'Listings': 'John Aristidou',
+  'Gross Sales': 'Pawan',
+  'Deliveries': 'Siri Vaishnavi Battula'
+};
+
+// Cars24 chart palette. Listings = primary blue. Gross Sales = depth blue.
+// Deliveries = orange (tertiary - sparing, but needed for 3-way differentiation).
+const METRIC_COLORS = {
+  'Listings':    { actual: '#4736FE', plan: '#A8A3FF' },
+  'Gross Sales': { actual: '#2B2098', plan: '#7B72C4' },
+  'Deliveries':  { actual: '#EF4523', plan: '#F8A98E' }
+};
+
+// Map metric name to which Monthly Tracker columns to plot
+const MT_KEYS = {
+  'Listings':    { plan: 'listingPlan', actual: 'listingActual' },
+  'Gross Sales': { plan: 'gsPlan',      actual: 'gsActual' },
+  'Deliveries':  { plan: 'delPlan',     actual: 'delActual' }
+};
+
+// ---------- Parsing ----------
+
+function parseTables(text) {
+  const lines = text.split('\n');
+  const tables = [];
+  let cur = null;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.trim().startsWith('|')) {
+      if (!cur) cur = [];
+      cur.push(line);
+    } else {
+      if (cur && cur.length >= 2) tables.push(cur);
+      cur = null;
+    }
+  }
+  if (cur && cur.length >= 2) tables.push(cur);
+
+  return tables.map(rows => {
+    const headers = rows[0].split('|').slice(1, -1).map(s => s.trim());
+    const dataRows = rows.slice(2).map(r =>
+      r.split('|').slice(1, -1).map(s => s.trim())
+    );
+    return { headers, rows: dataRows };
+  });
+}
+
+function parseNum(v) {
+  if (v === undefined || v === null) return null;
+  let s = String(v).trim();
+  if (!s || s === '\\-' || s === '-' || s === 'n/a') return null;
+  const neg = s.startsWith('(') && s.endsWith(')');
+  if (neg) s = '-' + s.slice(1, -1);
+  s = s.replace(/,/g, '');
+  const n = parseFloat(s);
+  return Number.isFinite(n) ? n : null;
+}
+
+function parseDateLabel(label) {
+  const m = label.match(/(\d+)-(May|Jun)/);
+  if (!m) return null;
+  const day = parseInt(m[1], 10);
+  const month = m[2] === 'May' ? 5 : 6;
+  const iso = `2026-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+  return { iso, short: `${day}-${m[2]}`, day, month };
+}
+
+function classifyTables(tables) {
+  const daily = tables.filter(t =>
+    t.headers[0] === 'Date' &&
+    t.headers[3] === 'Day Wt' &&
+    t.headers[4] === 'Plan' &&
+    t.headers[5] === 'Actual'
+  );
+  const aop = tables.filter(t =>
+    t.headers[0] === 'Month' && t.headers[1] === 'Target'
+  );
+  const runrate = tables.filter(t =>
+    t.headers.includes('45-Day Total Need')
+  );
+
+  function aopFor(metric) {
+    return aop.find(t => {
+      const a = parseNum(t.rows[0][1]) || 0;
+      const b = parseNum(t.rows[1][1]) || 0;
+      const sum = a + b;
+      if (metric === 'Listings') return sum === 600;
+      if (metric === 'Gross Sales') return sum === 885;
+      if (metric === 'Deliveries') return sum === 556;
+      return false;
+    });
+  }
+  function rrFor(metric) {
+    return runrate.find(t => {
+      const v = parseNum(t.rows[0][3]);
+      if (metric === 'Listings') return v === 552;
+      if (metric === 'Gross Sales') return v === 783;
+      if (metric === 'Deliveries') return v === 510;
+      return false;
+    });
+  }
+
+  const out = {};
+  METRIC_NAMES.forEach((name, i) => {
+    out[name] = {
+      daily: daily[i] ? daily[i].rows : [],
+      aop: aopFor(name),
+      runrate: rrFor(name)
+    };
+  });
+
+  out._monthlyTracker = tables.find(t =>
+    t.headers[0] === 'Date' &&
+    t.headers.includes('Listing Plan') &&
+    t.headers.includes('Gross Sale Plan') &&
+    t.headers.includes('Delivered Plan')
+  ) || null;
+
+  return out;
+}
+
+function buildMonthlyTracker(rawTable) {
+  if (!rawTable) return null;
+  const labels = [];
+  const series = {
+    listingPlan: [], listingActual: [],
+    gsPlan: [], gsActual: [],
+    delPlan: [], delActual: []
+  };
+  rawTable.rows.forEach(row => {
+    const d = parseDateLabel(row[0] || '');
+    if (!d) return;
+    labels.push(d.short);
+    series.listingPlan.push(parseNum(row[1]));
+    series.listingActual.push(parseNum(row[2]));
+    series.gsPlan.push(parseNum(row[3]));
+    series.gsActual.push(parseNum(row[4]));
+    series.delPlan.push(parseNum(row[5]));
+    series.delActual.push(parseNum(row[6]));
+  });
+  return { labels, ...series };
+}
+
+function buildMetric(name, raw) {
+  const plan = [];
+  const actual = [];
+  const labels = [];
+  const dayMeta = [];
+
+  raw.daily.forEach(row => {
+    const dateLabel = row[0];
+    const d = parseDateLabel(dateLabel);
+    if (!d) return;
+    d.dow = row[1] || null; // "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"
+    const p = parseNum(row[4]);
+    const a = parseNum(row[5]);
+    labels.push(d.short);
+    dayMeta.push(d);
+    plan.push(p);
+    actual.push(a);
+  });
+
+  let cumP = 0, cumA = 0;
+  const cumPlan = [];
+  const cumActual = [];
+  let lastActualIdx = -1;
+  for (let i = 0; i < plan.length; i++) {
+    cumP += (plan[i] || 0);
+    cumPlan.push(cumP);
+    if (actual[i] !== null) {
+      cumA += actual[i];
+      lastActualIdx = i;
+    }
+    cumActual.push(cumA);
+  }
+
+  let mayTarget = null, junTarget = null, sumTarget = null;
+  if (raw.aop) {
+    mayTarget = parseNum(raw.aop.rows[0][1]);
+    junTarget = parseNum(raw.aop.rows[1][1]);
+    sumTarget = (mayTarget || 0) + (junTarget || 0);
+  }
+
+  let rrMay = null, rrJun = null, rrCum = null, rrTotal = null;
+  if (raw.runrate) {
+    rrMay = parseNum(raw.runrate.rows[0][0]);
+    rrJun = parseNum(raw.runrate.rows[0][1]);
+    rrCum = parseNum(raw.runrate.rows[0][2]);
+    rrTotal = parseNum(raw.runrate.rows[0][3]);
+  }
+
+  const lastActualLabel = lastActualIdx >= 0 ? labels[lastActualIdx] : null;
+
+  // MTD scope: clamp today to May (5) or June (6).
+  const today = new Date();
+  const todayMonth = today.getMonth() + 1;
+  const mtdMonth = todayMonth >= 6 ? 6 : 5;
+  const mtdMonthName = mtdMonth === 5 ? 'May' : 'June';
+  const mtdTarget = mtdMonth === 5 ? mayTarget : junTarget;
+
+  let mtdLastIdx = -1;
+  for (let i = 0; i < plan.length; i++) {
+    if (dayMeta[i].month !== mtdMonth) continue;
+    if (actual[i] !== null) mtdLastIdx = i;
+  }
+  let mtdCumPlan = 0;
+  let mtdCumActual = 0;
+  if (mtdLastIdx >= 0) {
+    for (let i = 0; i <= mtdLastIdx; i++) {
+      if (dayMeta[i].month !== mtdMonth) continue;
+      mtdCumPlan += (plan[i] || 0);
+      if (actual[i] !== null) mtdCumActual += actual[i];
+    }
+  }
+  const mtdLastLabel = mtdLastIdx >= 0 ? labels[mtdLastIdx] : null;
+
+  let pctOfPlan = null, status = 'gray';
+  if (mtdLastIdx >= 0 && mtdCumPlan > 0) {
+    pctOfPlan = mtdCumActual / mtdCumPlan;
+    if (pctOfPlan >= 0.98) status = 'green';
+    else if (pctOfPlan >= 0.90) status = 'amber';
+    else status = 'red';
+  }
+
+  return {
+    name,
+    owner: OWNERS[name],
+    labels, dayMeta, plan, actual, cumPlan, cumActual,
+    lastActualIdx, lastActualLabel,
+    mayTarget, junTarget, sumTarget,
+    rrMay, rrJun, rrCum, rrTotal,
+    mtdMonth, mtdMonthName, mtdTarget,
+    mtdCumPlan: mtdLastIdx >= 0 ? mtdCumPlan : null,
+    mtdCumActual: mtdLastIdx >= 0 ? mtdCumActual : null,
+    mtdLastLabel,
+    pctOfPlan, status
+  };
+}
+
+// ---------- Rendering ----------
+
+function fmt(n) {
+  if (n === null || n === undefined) return 'no data';
+  return Math.round(n).toLocaleString('en-AU');
+}
+function fmtPct(p) {
+  if (p === null || p === undefined) return 'no data';
+  return Math.round(p * 100) + '%';
+}
+
+function statusPill(status) {
+  const labels = { green: 'On track', amber: 'At risk', red: 'Off track', gray: 'No data' };
+  // Star accent only on the "On track" celebratory state - per brand, the
+  // Star is reserved for achievement/positive moments.
+  const star = status === 'green'
+    ? '<svg aria-hidden="true"><use href="#c24-star"/></svg>'
+    : '';
+  return `<span class="pill ${status}">${star}${labels[status]}</span>`;
+}
+
+// Group daily rows into Mon-Sun weeks. Drops partial leading / trailing weeks
+// (Fri 1-May to Sun 3-May; Mon 29-Jun to Tue 30-Jun) so the grid is always 7
+// days wide.
+function buildWeeks(metric) {
+  const weeks = [];
+  let cur = null;
+  for (let i = 0; i < metric.dayMeta.length; i++) {
+    const meta = metric.dayMeta[i];
+    const dow = meta.dow;
+    if (dow === 'Mon') {
+      cur = { days: [] };
+      weeks.push(cur);
+    }
+    if (cur) {
+      cur.days.push({
+        label: metric.labels[i],
+        meta,
+        dow,
+        plan: metric.plan[i],
+        actual: metric.actual[i]
+      });
+    }
+  }
+  return weeks.filter(w =>
+    w.days.length === 7 &&
+    w.days[0].dow === 'Mon' &&
+    w.days[6].dow === 'Sun'
+  );
+}
+
+function weekLabel(week) {
+  const first = week.days[0].meta;
+  const last = week.days[6].meta;
+  if (first.month === last.month) {
+    const monthStr = first.month === 5 ? 'May' : 'Jun';
+    return `${first.day}-${last.day} ${monthStr}`;
+  }
+  const firstStr = `${first.day} ${first.month === 5 ? 'May' : 'Jun'}`;
+  const lastStr  = `${last.day} ${last.month === 5 ? 'May' : 'Jun'}`;
+  return `${firstStr} - ${lastStr}`;
+}
+
+function findCurrentWeekIdx(weeks) {
+  const today = new Date();
+  for (let i = 0; i < weeks.length; i++) {
+    const start = new Date(2026, weeks[i].days[0].meta.month - 1, weeks[i].days[0].meta.day);
+    const end   = new Date(2026, weeks[i].days[6].meta.month - 1, weeks[i].days[6].meta.day);
+    end.setHours(23, 59, 59, 999);
+    if (today >= start && today <= end) return i;
+  }
+  // If today isn't in the plan window, default to the first week of the
+  // metric's MTD month (May or June).
+  const mtdMonth = today.getMonth() + 1 >= 6 ? 6 : 5;
+  for (let i = 0; i < weeks.length; i++) {
+    if (weeks[i].days[0].meta.month === mtdMonth) return i;
+  }
+  return 0;
+}
+
+function isToday(meta) {
+  const today = new Date();
+  return today.getFullYear() === 2026
+      && (today.getMonth() + 1) === meta.month
+      && today.getDate() === meta.day;
+}
+
+function renderWeeklyPlanSection(metrics) {
+  // Use Listings to derive the week labels - all metrics share the same date
+  // structure, only the plan values vary.
+  const weeks = buildWeeks(metrics[METRIC_NAMES[0]]);
+  weekListCache = weeks;
+
+  if (activeWeekIdx === null || activeWeekIdx >= weeks.length) {
+    activeWeekIdx = findCurrentWeekIdx(weeks);
+  }
+
+  const metricTabs = METRIC_NAMES.map(name => `
+    <button class="tab ${name === activeWeeklyMetric ? 'active' : ''}" data-target="weeklyPlan" data-action="setMetric" data-value="${name}">${name}</button>
+  `).join('');
+
+  const weekTabs = weeks.map((w, i) => `
+    <button class="tab ${i === activeWeekIdx ? 'active' : ''}" data-target="weeklyPlan" data-action="setWeek" data-value="${i}">${weekLabel(w)}</button>
+  `).join('');
+
+  return `
+    <div class="section">
+      <div class="section-title">Daily plan <span class="section-title-text">Monday to Sunday</span></div>
+      <div class="chart-card">
+        <div class="chart-card-head">
+          <div style="display:flex;align-items:center;gap:8px"><span class="filter-label">Metric</span>
+            <div class="tabs" data-tabs-for="weeklyPlan-metric">${metricTabs}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="filter-label">Week</span>
+            <div class="tabs" style="flex-wrap:wrap" data-tabs-for="weeklyPlan-week">${weekTabs}</div>
+          </div>
+        </div>
+        <div class="chart-blurb">Daily plan numbers from the selected metric's tab (column E), grouped by Monday-to-Sunday week.</div>
+        <div id="weeklyPlanGrid"></div>
+      </div>
+    </div>
+  `;
+}
+
+function drawWeeklyPlan() {
+  const host = document.getElementById('weeklyPlanGrid');
+  if (!host || !weekListCache || !metricsCache) return;
+
+  const metric = metricsCache[activeWeeklyMetric];
+  if (!metric) return;
+  const weeks = buildWeeks(metric);
+  const week = weeks[activeWeekIdx];
+  if (!week) { host.innerHTML = ''; return; }
+
+  let total = 0;
+  const cards = week.days.map(d => {
+    const planVal = d.plan === null || d.plan === undefined ? 0 : d.plan;
+    total += planVal;
+    const isWknd = d.dow === 'Sat' || d.dow === 'Sun';
+    const today  = isToday(d.meta);
+    const cls = ['day-card'];
+    if (isWknd) cls.push('weekend');
+    if (today)  cls.push('today');
+    return `
+      <div class="${cls.join(' ')}">
+        <div class="day-dow">${d.dow}</div>
+        <div class="day-date">${d.label}</div>
+        <div class="day-plan">${planVal}</div>
+      </div>
+    `;
+  }).join('');
+
+  const totalCard = `
+    <div class="day-card total">
+      <div class="day-dow">Total</div>
+      <div class="day-date">${weekLabel(week)}</div>
+      <div class="day-plan">${total}</div>
+    </div>
+  `;
+
+  // Average across the 5 weekday plans (for context)
+  const weekdayPlans = week.days.filter(d => d.dow !== 'Sat' && d.dow !== 'Sun')
+    .map(d => d.plan === null || d.plan === undefined ? 0 : d.plan);
+  const weekdaySum = weekdayPlans.reduce((a, b) => a + b, 0);
+  const weekdayAvg = weekdayPlans.length ? Math.round(weekdaySum / weekdayPlans.length) : 0;
+
+  host.innerHTML = `
+    <div class="week-grid">${cards}${totalCard}</div>
+    <div class="week-summary">
+      <span><strong>${activeWeeklyMetric}</strong> &middot; ${weekLabel(week)}</span>
+      <span>Weekday average: <strong>${weekdayAvg}</strong></span>
+      <span>Owner: <strong>${metric.owner}</strong></span>
+    </div>
+  `;
+}
+
+function renderScorecards(metrics) {
+  const monthName = (metrics[METRIC_NAMES[0]] && metrics[METRIC_NAMES[0]].mtdMonthName) || 'Month';
+  const cards = METRIC_NAMES.map(name => {
+    const m = metrics[name];
+    const variance = (m.mtdCumActual !== null && m.mtdCumPlan !== null)
+      ? m.mtdCumActual - m.mtdCumPlan : null;
+    const pctOfTarget = (m.mtdCumActual !== null && m.mtdTarget)
+      ? (m.mtdCumActual / m.mtdTarget) : null;
+    const pctOfTargetCapped = pctOfTarget !== null ? Math.min(100, pctOfTarget * 100) : 0;
+
+    return `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">${name}</div>
+            <div class="card-owner">${m.owner}</div>
+          </div>
+          ${statusPill(m.status)}
+        </div>
+        <div class="kpis">
+          <div>
+            <div class="kpi-label">${monthName} MTD actual</div>
+            <div class="kpi-value">${fmt(m.mtdCumActual)}</div>
+          </div>
+          <div>
+            <div class="kpi-label">${monthName} MTD plan</div>
+            <div class="kpi-value muted">${fmt(m.mtdCumPlan)}</div>
+          </div>
+          <div>
+            <div class="kpi-label">Variance</div>
+            <div class="kpi-value ${variance === null ? '' : (variance >= 0 ? 'green' : 'red')}">${variance === null ? 'no data' : (variance >= 0 ? '+' : '') + fmt(variance)}</div>
+          </div>
+          <div>
+            <div class="kpi-label">% of plan</div>
+            <div class="kpi-value ${m.status === 'green' ? 'green' : (m.status === 'red' || m.status === 'amber' ? 'red' : '')}">${fmtPct(m.pctOfPlan)}</div>
+          </div>
+        </div>
+        <div style="margin-top:14px">
+          <div class="kpi-label" style="display:flex;justify-content:space-between;color:var(--c24-n-950);font-weight:500">
+            <span>${fmt(m.mtdCumActual)} of ${monthName} target ${fmt(m.mtdTarget)}</span>
+            <span style="color:var(--c24-blue-700);font-weight:700">${fmtPct(pctOfTarget)}</span>
+          </div>
+          <div class="progress">
+            <div class="progress-fill ${m.status}" style="width:${pctOfTargetCapped}%"></div>
+          </div>
+          <div class="kpi-label" style="margin-top:8px">Latest actual: <strong style="color:var(--c24-n-950);font-weight:500">${m.mtdLastLabel || 'n/a'}</strong></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="section">
+      <div class="section-title">Scorecards <span class="section-title-text">${monthName} month-to-date</span></div>
+      <div class="cards">${cards}</div>
+    </div>
+  `;
+}
+
+let monthlyChart = null;
+
+function renderMonthlyTrackerSection() {
+  const tabs = METRIC_NAMES.map((name, i) => `
+    <button class="tab ${i === 0 ? 'active' : ''}" data-target="monthlyChart" data-metric="${name}">${name}</button>
+  `).join('');
+  return `
+    <div class="section">
+      <div class="section-title">Monthly tracker <span class="section-title-text">cumulative plan vs actual</span></div>
+      <div class="chart-card">
+        <div class="chart-card-head">
+          <div class="tabs" data-tabs-for="monthlyChart">${tabs}</div>
+        </div>
+        <div class="chart-blurb">Sourced from the Monthly Tracker tab. Dashed = plan, solid = actual.</div>
+        <div class="chart-wrap"><canvas id="monthlyChart"></canvas></div>
+      </div>
+    </div>
+  `;
+}
+
+function drawMonthlyTrackerChart(mt, metricName) {
+  const canvas = document.getElementById('monthlyChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (monthlyChart) monthlyChart.destroy();
+  if (!mt) return;
+
+  const keys = MT_KEYS[metricName];
+  const colors = METRIC_COLORS[metricName];
+
+  const planSrc = mt[keys.plan];
+  const actualSrc = mt[keys.actual];
+  const labels = [];
+  const planData = [];
+  const actualData = [];
+  for (let i = 0; i < mt.labels.length; i++) {
+    if (planSrc[i] === null || planSrc[i] === undefined) continue;
+    labels.push(mt.labels[i]);
+    planData.push(planSrc[i]);
+    actualData.push(actualSrc[i]);
+  }
+  if (labels.length === 0) return;
+
+  monthlyChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Plan',
+          data: planData,
+          borderColor: colors.plan,
+          backgroundColor: colors.plan,
+          borderWidth: 2,
+          borderDash: [5, 4],
+          pointRadius: 0,
+          tension: 0.05,
+          fill: false,
+          spanGaps: false
+        },
+        {
+          label: 'Actual',
+          data: actualData,
+          borderColor: colors.actual,
+          backgroundColor: colors.actual + '20',
+          borderWidth: 2.75,
+          pointRadius: 2.5,
+          pointHoverRadius: 4.5,
+          pointBackgroundColor: colors.actual,
+          tension: 0.05,
+          fill: true,
+          spanGaps: false
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          position: 'top',
+          align: 'end',
+          labels: { font: { family: "'Geist', 'Inter', system-ui, sans-serif", size: 11, weight: '500' }, color: '#161616', boxWidth: 16, boxHeight: 2, padding: 12 }
+        },
+        tooltip: {
+          mode: 'index',
+          intersect: false,
+          backgroundColor: '#161616',
+          titleFont: { family: "'Geist', 'Inter', system-ui, sans-serif", size: 11, weight: '600' },
+          bodyFont:  { family: "'Geist', 'Inter', system-ui, sans-serif", size: 12, weight: '400' },
+          padding: 10,
+          cornerRadius: 8
+        }
+      },
+      scales: {
+        x: { ticks: { font: { family: "'Geist', 'Inter', system-ui, sans-serif", size: 9 }, color: '#6B6B72', maxRotation: 90, minRotation: 60, autoSkip: false }, grid: { display: false }, border: { color: '#E8E8EA' } },
+        y: { beginAtZero: true, ticks: { font: { family: "'Geist', 'Inter', system-ui, sans-serif", size: 11 }, color: '#6B6B72' }, grid: { color: '#F5F5F5' }, border: { display: false } }
+      }
+    }
+  });
+}
+
+// Cumulative Plan section
+function renderCumPlanSection() {
+  const metricTabs = METRIC_NAMES.map((name, i) => `
+    <button class="tab ${i === 0 ? 'active' : ''}" data-target="cumPlanChart" data-action="setMetric" data-value="${name}">${name}</button>
+  `).join('');
+  const months = [
+    { value: 'May', label: 'May' },
+    { value: 'Jun', label: 'June' },
+    { value: 'All', label: 'May + June' }
+  ];
+  const monthTabs = months.map((m, i) => `
+    <button class="tab ${i === 0 ? 'active' : ''}" data-target="cumPlanChart" data-action="setMonth" data-value="${m.value}">${m.label}</button>
+  `).join('');
+  return `
+    <div class="section">
+      <div class="section-title">Cumulative plan <span class="section-title-text">by metric and month</span></div>
+      <div class="chart-card">
+        <div class="chart-card-head">
+          <div style="display:flex;align-items:center;gap:8px"><span class="filter-label">Metric</span>
+            <div class="tabs" data-tabs-for="cumPlanChart-metric">${metricTabs}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px"><span class="filter-label">Month</span>
+            <div class="tabs" data-tabs-for="cumPlanChart-month">${monthTabs}</div>
+          </div>
+        </div>
+        <div class="chart-blurb">Running sum of daily plan from the selected metric's tab (column E). Resets at the start of June when a single month is selected.</div>
+        <div class="chart-wrap"><canvas id="cumPlanChart"></canvas></div>
+      </div>
+    </div>
+  `;
+}
+
+let cumPlanChart = null;
+
+function drawCumPlanChart(metricName, month) {
+  const ctx = document.getElementById('cumPlanChart').getContext('2d');
+  if (cumPlanChart) cumPlanChart.destroy();
+  if (!metricsCache || !metricsCache[metricName]) return;
+
+  const metric = metricsCache[metricName];
+  const colors = METRIC_COLORS[metricName];
+
+  const labels = [];
+  const cum = [];
+  let running = 0;
+  for (let i = 0; i < metric.labels.length; i++) {
+    const meta = metric.dayMeta[i];
+    if (!meta) continue;
+    const include =
+      month === 'All' ||
+      (month === 'May' && meta.month === 5) ||
+      (month === 'Jun' && meta.month === 6);
+    if (!include) continue;
+    running += (metric.plan[i] || 0);
+    labels.push(metric.labels[i]);
+    cum.push(running);
+  }
+
+  cumPlanChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: `${metricName} - cumulative plan (${month === 'All' ? 'May + June' : (month === 'Jun' ? 'June' : 'May')})`,
+        data: cum,
+        borderColor: colors.actual,
+        backgroundColor: colors.actual + '22',
+        borderWidth: 2.75,
+        pointRadius: 2.5,
+        pointHoverRadius: 4.5,
+        pointBackgroundColor: colors.actual,
+        tension: 0.05,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          position: 'top',
+          align: 'end',
+          labels: { font: { family: "'Geist', 'Inter', system-ui, sans-serif", size: 11, weight: '500' }, color: '#161616', boxWidth: 16, boxHeight: 2, padding: 12 }
+        },
+        tooltip: {
+          mode: 'index',
+          intersect: false,
+          backgroundColor: '#161616',
+          titleFont: { family: "'Geist', 'Inter', system-ui, sans-serif", size: 11, weight: '600' },
+          bodyFont:  { family: "'Geist', 'Inter', system-ui, sans-serif", size: 12, weight: '400' },
+          padding: 10,
+          cornerRadius: 8
+        }
+      },
+      scales: {
+        x: { ticks: { font: { family: "'Geist', 'Inter', system-ui, sans-serif", size: 9 }, color: '#6B6B72', maxRotation: 90, minRotation: 60, autoSkip: false }, grid: { display: false }, border: { color: '#E8E8EA' } },
+        y: { beginAtZero: true, ticks: { font: { family: "'Geist', 'Inter', system-ui, sans-serif", size: 11 }, color: '#6B6B72' }, grid: { color: '#F5F5F5' }, border: { display: false } }
+      }
+    }
+  });
+}
+
+let metricsCache = null;
+let monthlyTrackerCache = null;
+let weekListCache = null;
+let activeMonthlyMetric = 'Listings';
+let activeCumPlanMetric = 'Listings';
+let activeCumPlanMonth = 'May';
+let activeWeeklyMetric = 'Listings';
+let activeWeekIdx = null; // resolved on first render to the week containing today
+
+function wireTabs() {
+  document.querySelectorAll('.tabs').forEach(group => {
+    group.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.target;
+        const metric = btn.dataset.metric;
+        const action = btn.dataset.action;
+        const value = btn.dataset.value;
+        group.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (target === 'monthlyChart') {
+          activeMonthlyMetric = metric;
+          drawMonthlyTrackerChart(monthlyTrackerCache, metric);
+        } else if (target === 'cumPlanChart') {
+          if (action === 'setMetric') activeCumPlanMetric = value;
+          else if (action === 'setMonth') activeCumPlanMonth = value;
+          drawCumPlanChart(activeCumPlanMetric, activeCumPlanMonth);
+        } else if (target === 'weeklyPlan') {
+          if (action === 'setMetric') activeWeeklyMetric = value;
+          else if (action === 'setWeek') activeWeekIdx = parseInt(value, 10);
+          drawWeeklyPlan();
+        }
+      });
+    });
+  });
+}
+
+function extractFileContent(result) {
+  if (!result) return null;
+  if (typeof result === 'string') {
+    try { const j = JSON.parse(result); if (j && typeof j.fileContent === 'string') return j.fileContent; } catch (_) {}
+    return result.includes('|') ? result : null;
+  }
+  if (typeof result.fileContent === 'string' && result.fileContent.length) return result.fileContent;
+  if (Array.isArray(result.content)) {
+    for (const part of result.content) {
+      if (!part || typeof part.text !== 'string') continue;
+      try {
+        const j = JSON.parse(part.text);
+        if (j && typeof j.fileContent === 'string') return j.fileContent;
+      } catch (_) {}
+      if (part.text.includes('| Date |') || part.text.includes('| Month |')) return part.text;
+    }
+  }
+  if (result.result) return extractFileContent(result.result);
+  if (result.data) return extractFileContent(result.data);
+  return null;
+}
+
+function load() {
+  const root = document.getElementById('root');
+  try {
+    // Static mode: read the snapshot embedded in the page.
+    const dataEl = document.getElementById('embedded-data');
+    const text = dataEl ? dataEl.textContent.trim() : '';
+    if (!text) {
+      throw new Error('No embedded data found in the page.');
+    }
+
+    const tables = parseTables(text);
+    const raw = classifyTables(tables);
+
+    const built = {};
+    METRIC_NAMES.forEach(n => built[n] = buildMetric(n, raw[n]));
+    metricsCache = built;
+    monthlyTrackerCache = buildMonthlyTracker(raw._monthlyTracker);
+
+    const latest = METRIC_NAMES
+      .map(n => built[n].lastActualLabel)
+      .filter(Boolean)[0] || 'n/a';
+    document.getElementById('meta').innerHTML = `Latest actual: <strong>${latest}</strong>`;
+
+    root.innerHTML =
+      renderScorecards(built) +
+      renderWeeklyPlanSection(built) +
+      renderMonthlyTrackerSection() +
+      renderCumPlanSection();
+
+    drawWeeklyPlan();
+    drawMonthlyTrackerChart(monthlyTrackerCache, activeMonthlyMetric);
+    drawCumPlanChart(activeCumPlanMetric, activeCumPlanMonth);
+    wireTabs();
+  } catch (e) {
+    root.innerHTML = `<div class="err">Couldn't load the sheet: ${e && e.message ? e.message : e}</div>`;
+  }
+}
+
+load();
+</script>
+</body>
+</html>
